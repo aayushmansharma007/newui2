@@ -1,12 +1,49 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import logo from '../logo/logo.png';
 
 const Header = ({ searchQuery, onSearchChange, onSearchResults, searchResults, showSearchResults, onMyListClick, onTrendingClick, onLatestClick, onUpcomingClick, onActionClick, onResumeWatchingClick, showTrendingSection = false }) => {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isSearchExpanded, setIsSearchExpanded] = useState(false);
+  const [activeDropdown, setActiveDropdown] = useState(null);
+
+  const categories = [
+    'Action', 'Adventure', 'Comedy', 'Drama', 'Fantasy', 'Horror', 
+    'Mystery', 'Romance', 'Sci-Fi', 'Slice of Life', 'Sports', 'Supernatural'
+  ];
+
+  const games = [
+    'Mobile Games', 'Console Games', 'PC Games', 'Browser Games', 
+    'VR Games', 'Indie Games', 'RPG Games', 'Action Games'
+  ];
+
+  const news = [
+    'Latest News', 'Anime Updates', 'Manga News', 'Game Releases', 
+    'Industry News', 'Convention Coverage', 'Reviews', 'Interviews'
+  ];
+
+  const headerRef = useRef(null);
+
+  const handleDropdownToggle = (dropdown) => {
+    setActiveDropdown(activeDropdown === dropdown ? null : dropdown);
+  };
+
+  // Close dropdowns when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (headerRef.current && !headerRef.current.contains(event.target)) {
+        setActiveDropdown(null);
+        setIsSearchExpanded(false);
+      }
+    };
+
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, []);
 
   return (
-    <header className="crunchyroll-header" id="header">
+    <header className="crunchyroll-header" id="header" ref={headerRef}>
       <div className="header-container">
         <div className="header-left">
           <div className="crunchyroll-logo">
@@ -16,20 +53,65 @@ const Header = ({ searchQuery, onSearchChange, onSearchResults, searchResults, s
             <button className="nav-link" onClick={onLatestClick}>New</button>
             <button className="nav-link" onClick={onLatestClick}>Popular</button>
             <button className="nav-link" onClick={onLatestClick}>Simulcast</button>
-            <div className="dropdown-btn">
-              <button className="nav-link">
-                Categories <i className="fas fa-chevron-down"></i>
+            
+            <div className="dropdown-container">
+              <button 
+                className={`nav-link dropdown-btn ${activeDropdown === 'categories' ? 'active' : ''}`}
+                onClick={() => handleDropdownToggle('categories')}
+              >
+                Categories <i className={`fas fa-chevron-down ${activeDropdown === 'categories' ? 'rotated' : ''}`}></i>
               </button>
+              {activeDropdown === 'categories' && (
+                <div className="dropdown-menu">
+                  <div className="dropdown-content">
+                    {categories.map((category, index) => (
+                      <button key={index} className="dropdown-item" onClick={() => onActionClick()}>
+                        {category}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
-            <div className="dropdown-btn">
-              <button className="nav-link">
-                Games <i className="fas fa-chevron-down"></i>
+            
+            <div className="dropdown-container">
+              <button 
+                className={`nav-link dropdown-btn ${activeDropdown === 'games' ? 'active' : ''}`}
+                onClick={() => handleDropdownToggle('games')}
+              >
+                Games <i className={`fas fa-chevron-down ${activeDropdown === 'games' ? 'rotated' : ''}`}></i>
               </button>
+              {activeDropdown === 'games' && (
+                <div className="dropdown-menu">
+                  <div className="dropdown-content">
+                    {games.map((game, index) => (
+                      <button key={index} className="dropdown-item">
+                        {game}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
-            <div className="dropdown-btn">
-              <button className="nav-link">
-                News <i className="fas fa-chevron-down"></i>
+            
+            <div className="dropdown-container">
+              <button 
+                className={`nav-link dropdown-btn ${activeDropdown === 'news' ? 'active' : ''}`}
+                onClick={() => handleDropdownToggle('news')}
+              >
+                News <i className={`fas fa-chevron-down ${activeDropdown === 'news' ? 'rotated' : ''}`}></i>
               </button>
+              {activeDropdown === 'news' && (
+                <div className="dropdown-menu">
+                  <div className="dropdown-content">
+                    {news.map((newsItem, index) => (
+                      <button key={index} className="dropdown-item">
+                        {newsItem}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
           </nav>
           <button 
@@ -107,12 +189,28 @@ const Header = ({ searchQuery, onSearchChange, onSearchResults, searchResults, s
       {isMobileMenuOpen && (
         <div className="mobile-menu">
           <nav className="mobile-nav">
-            <button className="nav-link-mobile" onClick={onLatestClick}>New</button>
-            <button className="nav-link-mobile" onClick={onLatestClick}>Popular</button>
-            <button className="nav-link-mobile" onClick={onLatestClick}>Simulcast</button>
-            <button className="nav-link-mobile" onClick={onActionClick}>Categories</button>
-            <button className="nav-link-mobile" onClick={onMyListClick}>My List</button>
-            <button className="nav-link-mobile" onClick={onResumeWatchingClick}>Continue Watching</button>
+            <div className="mobile-nav-section">
+              <h3 className="mobile-nav-title">Browse</h3>
+              <button className="nav-link-mobile" onClick={() => { onLatestClick(); setIsMobileMenuOpen(false); }}>New</button>
+              <button className="nav-link-mobile" onClick={() => { onLatestClick(); setIsMobileMenuOpen(false); }}>Popular</button>
+              <button className="nav-link-mobile" onClick={() => { onLatestClick(); setIsMobileMenuOpen(false); }}>Simulcast</button>
+              <button className="nav-link-mobile" onClick={() => { onActionClick(); setIsMobileMenuOpen(false); }}>Categories</button>
+            </div>
+            
+            <div className="mobile-nav-section">
+              <h3 className="mobile-nav-title">My Account</h3>
+              <button className="nav-link-mobile" onClick={() => { onMyListClick(); setIsMobileMenuOpen(false); }}>My List</button>
+              <button className="nav-link-mobile" onClick={() => { onResumeWatchingClick(); setIsMobileMenuOpen(false); }}>Continue Watching</button>
+            </div>
+            
+            <div className="mobile-nav-section">
+              <h3 className="mobile-nav-title">Categories</h3>
+              {categories.slice(0, 6).map((category, index) => (
+                <button key={index} className="nav-link-mobile" onClick={() => { onActionClick(); setIsMobileMenuOpen(false); }}>
+                  {category}
+                </button>
+              ))}
+            </div>
           </nav>
         </div>
       )}
